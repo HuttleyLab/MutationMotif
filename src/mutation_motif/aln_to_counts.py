@@ -48,6 +48,15 @@ def align_to_counts(
     chosen_base = direction[0]
     orig_seqs = cogent3.load_aligned_seqs(os.path.abspath(align_path), moltype="dna")
     seqs = orig_seqs.array_seqs
+    seq_len = seqs.shape[1]
+    if flank_size < 0 or 2 * flank_size + 1 >= seq_len:
+        msg = (
+            f"flank_size {flank_size} is invalid for alignment length {seq_len}: "
+            "the motif window must be shorter than the alignment "
+            "and flank_size must be non-negative"
+        )
+        raise ValueError(msg)
+
     seqs = just_nucs(seqs)
     if not randomise:
         orig, ctl = profile.get_profiles(

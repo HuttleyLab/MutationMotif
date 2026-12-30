@@ -6,6 +6,7 @@ import pytest
 from click.testing import CliRunner
 from cogent3 import load_table
 
+from mutation_motif.aln_to_counts import align_to_counts
 from mutation_motif.cli import main as mut_main
 
 RUNNER = CliRunner()
@@ -105,6 +106,29 @@ def test_aln_to_counts(tmp_path, DATA_DIR):
     counts = load_table(tmp_path / "sample_AtoC.txt", sep="\t")
     # two columns with pos, two groups giving shape=2*16
     assert counts.shape[0] == 32
+
+
+@pytest.mark.parametrize(
+    ("seq_len", "flank_size"), [(3, 1), (3, 2), (5, 2), (5, -1)]
+)
+@pytest.mark.parametrize("randomise", [False, True])
+def test_aln_to_counts_invalid_flank_size(tmp_path, seq_len, flank_size, randomise):
+    path = tmp_path / "short.fasta"
+    seq = "A" * seq_len
+    path.write_text(f">seq1\n{seq}\n>seq2\n{seq}\n")
+
+    with pytest.raises(ValueError, match="flank_size"):
+        align_to_counts(
+            align_path=path,
+            output_path=tmp_path,
+            flank_size=flank_size,
+            direction="AtoC",
+            step=1,
+            seed=111,
+            randomise=randomise,
+            dry_run=True,
+            LOGGER=None,
+        )
 
 
 @pytest.mark.draws
